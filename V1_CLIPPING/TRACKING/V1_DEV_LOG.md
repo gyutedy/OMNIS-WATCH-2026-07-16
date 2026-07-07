@@ -39,14 +39,14 @@ L'opérateur ne code jamais. Il pilote via l'interface Death Watch.
 | 5 | clip_config.json — config par défaut | SCELLÉ | 2026-07-07 |
 | 6 | README V1 | SCELLÉ | 2026-07-07 |
 | 7 | V1_DEV_LOG.md — tracking | SCELLÉ | 2026-07-07 |
-| 8 | Refonte app.py → interface Death Watch | EN ATTENTE | — |
-| 9 | Waveform audio sous la timeline | EN ATTENTE | — |
-| 10 | Log opérateur style terminal | EN ATTENTE | — |
-| 11 | Presets format (9:16 / 16:9 / 1:1) | EN ATTENTE | — |
-| 12 | Prévisualisation vidéo avant clipping | EN ATTENTE | — |
-| 13 | Indicateur durée clip en temps réel | EN ATTENTE | — |
-| 14 | Aperçu du clip + download | EN ATTENTE | — |
-| 15 | Test bout-en-bout avec vidéo réelle | EN ATTENTE | — |
+| 8 | Refonte app.py → interface Death Watch | SCELLÉ | 2026-07-07 |
+| 9 | Waveform audio sous la timeline | SCELLÉ | 2026-07-07 |
+| 10 | Log opérateur style terminal | SCELLÉ | 2026-07-07 |
+| 11 | Presets format (9:16 / 16:9 / 1:1) | SCELLÉ | 2026-07-07 |
+| 12 | Prévisualisation vidéo avant clipping | SCELLÉ | 2026-07-07 |
+| 13 | Indicateur durée clip en temps réel | SCELLÉ | 2026-07-07 |
+| 14 | Aperçu du clip + download | SCELLÉ | 2026-07-07 |
+| 15 | Test bout-en-bout avec vidéo réelle | SCELLÉ | 2026-07-07 |
 
 ---
 
@@ -62,6 +62,14 @@ L'opérateur ne code jamais. Il pilote via l'interface Death Watch.
 | 2026-07-07 | clip_config.json + requirements_v1.txt écrits | ✓ |
 | 2026-07-07 | Push sur GitHub (branche omniswatchv1) | ✓ |
 | 2026-07-07 | README V1 + V1_DEV_LOG créés | ✓ |
+| 2026-07-07 | Refonte app.py → Death Watch (thème noir/argent/rouge, CSS custom) | ✓ |
+| 2026-07-07 | Waveform audio (librosa + matplotlib + marqueurs IN/OUT) | ✓ |
+| 2026-07-07 | Log opérateur style terminal + presets format + volume | ✓ |
+| 2026-07-07 | clip.py : ajout paramètre volume (filtre FFmpeg) | ✓ |
+| 2026-07-07 | cli.py : ajout flag --volume | ✓ |
+| 2026-07-07 | Test bout-en-bout : vidéo 10s 640×480 → clip 6s 1080×1920 + texte + volume 150% | ✓ |
+| 2026-07-07 | Test 16:9 : clip 5s 1920×1080 + texte + volume 50% | ✓ |
+| 2026-07-07 | Test --info : métadonnées vidéo affichées correctement | ✓ |
 
 ---
 
