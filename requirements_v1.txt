@@ -1,0 +1,15 @@
+# OMNIS-WATCH V1 — Dépendances (branche omniswatchv1)
+# ============================================
+
+# Interface
+streamlit>=1.30.0
+
+# Validation
+pydantic>=2.0.0
+
+# Config
+python-dotenv>=1.0.0
+
+# Note : FFmpeg doit être installé sur le système (pas un package pip)
+# Ubuntu/Debian : sudo apt install ffmpeg
+# macOS : brew install ffmpeg
