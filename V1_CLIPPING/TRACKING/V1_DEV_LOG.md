@@ -1,0 +1,81 @@
+# OMNIS-WATCH V1 — DEV LOG
+## Branche omniswatchv1 — Tracking de développement
+
+> *"Le Champion ne code pas. Il décide aux Portes."*
+
+---
+
+## Objectif V1
+
+Couper une vidéo, changer le format, ajouter du texte → générer un clip vertical 9:16 (1080×1920).
+
+**Critère de validation :** L'opérateur donne une vidéo + un IN/OUT + du texte → obtient un clip MP4 prêt à publier.
+
+---
+
+## Mode Opérateur (Oracle/Champion)
+
+```
+1. L'opérateur upload une vidéo        → Porte 1 (Brief)
+2. L'opérateur place IN/OUT sur la timeline
+3. L'opérateur saisit le texte
+4. L'opérateur clique "Générer"        → La Porte se ferme, le système exécute
+5. Le système produit le clip (FFmpeg)
+6. L'opérateur valide le résultat      → Porte 4 (Publication)
+```
+
+L'opérateur ne code jamais. Il pilote via l'interface Death Watch.
+
+---
+
+## Tâches V1
+
+| # | Tâche | Statut | Date |
+|---|-------|--------|------|
+| 1 | Structure branche + dossiers | SCELLÉ | 2026-07-07 |
+| 2 | clip.py — coupe + redimensionne + texte (FFmpeg) | SCELLÉ | 2026-07-07 |
+| 3 | cli.py — interface CLI | SCELLÉ | 2026-07-07 |
+| 4 | app.py — interface Streamlit basique | SCELLÉ | 2026-07-07 |
+| 5 | clip_config.json — config par défaut | SCELLÉ | 2026-07-07 |
+| 6 | README V1 | SCELLÉ | 2026-07-07 |
+| 7 | V1_DEV_LOG.md — tracking | SCELLÉ | 2026-07-07 |
+| 8 | Refonte app.py → interface Death Watch | EN ATTENTE | — |
+| 9 | Waveform audio sous la timeline | EN ATTENTE | — |
+| 10 | Log opérateur style terminal | EN ATTENTE | — |
+| 11 | Presets format (9:16 / 16:9 / 1:1) | EN ATTENTE | — |
+| 12 | Prévisualisation vidéo avant clipping | EN ATTENTE | — |
+| 13 | Indicateur durée clip en temps réel | EN ATTENTE | — |
+| 14 | Aperçu du clip + download | EN ATTENTE | — |
+| 15 | Test bout-en-bout avec vidéo réelle | EN ATTENTE | — |
+
+---
+
+## Journal de Dev
+
+| Date | Action | Statut |
+|------|--------|--------|
+| 2026-07-07 | Création branche omniswatchv1 | ✓ |
+| 2026-07-07 | Structure V1_CLIPPING/ + output/ créée | ✓ |
+| 2026-07-07 | clip.py écrit (coupe + scale + drawtext via FFmpeg) | ✓ |
+| 2026-07-07 | cli.py écrit (argparse --input --in --out --text) | ✓ |
+| 2026-07-07 | app.py écrit (Streamlit upload + sliders + texte) | ✓ |
+| 2026-07-07 | clip_config.json + requirements_v1.txt écrits | ✓ |
+| 2026-07-07 | Push sur GitHub (branche omniswatchv1) | ✓ |
+| 2026-07-07 | README V1 + V1_DEV_LOG créés | ✓ |
+
+---
+
+## Prochaines étapes (après V1 validée)
+
+| Version | Ajout | Stack |
+|---------|-------|-------|
+| V2 | Effets visuels (zoom, shake, transitions) | Remotion |
+| V3 | Tracking automatique de la cible | YOLOv8-nano |
+| V4 | Texte auto (analyse vidéo + génération) | Gemini + Claude |
+| V5 | Rendu parallèle + camouflage | GitHub Actions + F05 |
+| V6 | Pipeline full-spec (5 frégates) | Merge vers main |
+
+---
+
+*OMNIS-WATCH V1 — Branche omniswatchv1*
+*Mode Opérateur/Oracle — Doctrine VERBUM*
