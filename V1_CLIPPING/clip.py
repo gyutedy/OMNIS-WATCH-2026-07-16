@@ -21,6 +21,7 @@ def clip_video(
     text_fontsize: int = 56,
     text_color: str = "white",
     text_border_color: str = "black",
+    volume: int = 100,
 ) -> str:
     """
     Coupe, redimensionne et ajoute du texte sur une vidéo.
@@ -37,6 +38,7 @@ def clip_video(
         text_fontsize: Taille de la police
         text_color: Couleur du texte
         text_border_color: Couleur du contour du texte
+        volume: Volume audio en pourcentage (100 = original, 0 = muet, 200 = double)
 
     Returns:
         Chemin du fichier de sortie
@@ -77,6 +79,12 @@ def clip_video(
 
     cmd.extend(["-i", input_path])
     cmd.extend(["-vf", vf_string])
+
+    # Volume audio
+    if volume != 100:
+        volume_filter = f"volume={volume / 100.0}"
+        cmd.extend(["-af", volume_filter])
+
     cmd.extend(["-c:a", "aac", "-b:a", "128k"])
     cmd.extend(["-c:v", "libx264", "-preset", "fast", "-crf", "18"])
     cmd.extend(["-movflags", "+faststart"])

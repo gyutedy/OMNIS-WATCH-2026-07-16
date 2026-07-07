@@ -22,6 +22,7 @@ def main():
     parser.add_argument("--text", "-t", default=None, help="Texte à afficher")
     parser.add_argument("--text-pos", default="bottom", choices=["top", "bottom"], help="Position du texte")
     parser.add_argument("--text-size", type=int, default=56, help="Taille du texte")
+    parser.add_argument("--volume", type=int, default=100, help="Volume audio en % (100=original, 0=muet)")
     parser.add_argument("--info", action="store_true", help="Afficher les infos de la vidéo et quitter")
 
     args = parser.parse_args()
@@ -62,6 +63,7 @@ def main():
         text=args.text,
         text_position=args.text_pos,
         text_fontsize=args.text_size,
+        volume=args.volume,
     )
 
     print(f"\n✅ Terminé ! Clip sauvegardé : {output_path}")
