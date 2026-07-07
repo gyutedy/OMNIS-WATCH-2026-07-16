@@ -1,0 +1,58 @@
+{
+  "verbum_model": "BETA_RUBICON_PRIMARIS",
+  "project_id": "omnis_001",
+  "state": "AWAITING_GATE_1",
+  "champion_brief": {
+    "mode": null,
+    "territory": null,
+    "specimen": null,
+    "demon": null,
+    "secret_weapon": "Text-driven narrative automation"
+  },
+  "gate_history": [
+    {
+      "gate": 1,
+      "timestamp": null,
+      "decision": "PENDING",
+      "notes": null
+    },
+    {
+      "gate": 2,
+      "timestamp": null,
+      "decision": "PENDING",
+      "notes": null
+    },
+    {
+      "gate": 3,
+      "timestamp": null,
+      "decision": "PENDING",
+      "notes": null
+    },
+    {
+      "gate": 4,
+      "timestamp": null,
+      "decision": "PENDING",
+      "notes": null
+    }
+  ],
+  "global_settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "music_file": null,
+    "music_volume": 0.75
+  },
+  "master_timeline": [],
+  "f01_manifest": {
+    "segments_extracted": 0,
+    "tracking_computed": false,
+    "yolo_model": "yolov8n",
+    "detection_class": null
+  },
+  "f05_config": {
+    "source_chassis": "CRUSADER/F04_HELBRECHT",
+    "crf": 18,
+    "loudnorm_target": -14,
+    "sfx_volume": 0.75
+  }
+}

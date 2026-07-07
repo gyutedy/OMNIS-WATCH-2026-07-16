@@ -1,0 +1,23 @@
+# OMNIS-WATCH V1 — Dépendances Python
+# =====================================
+
+# F01 — Acquisition
+streamlit>=1.30.0
+ultralytics>=8.0.0          # YOLOv8-nano pour tracking climax
+
+# F02 — Orchestration
+librosa>=0.10.0             # Détection des drops musicaux (onset_detect)
+pydantic>=2.0.0             # Validation du schéma Codex
+
+# F02 — Ponts API (optionnel si clés disponibles)
+google-generativeai>=0.3.0  # Gemini (analyse vidéo)
+anthropic>=0.18.0           # Claude (génération texte)
+
+# F04 — Cristallisation
+# (GitHub Actions — pas de dépendance locale)
+
+# F05 — Camouflage
+# (FFmpeg uniquement — installé système)
+
+# Transversal
+python-dotenv>=1.0.0        # Chargement des clés API depuis .env

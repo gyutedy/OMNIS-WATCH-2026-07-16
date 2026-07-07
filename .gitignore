@@ -1,0 +1,47 @@
+# Outputs générés (ne pas versionner)
+F01_ACQUISITION/output/
+F02_ORCHESTRATION/output/
+F03_FORMES/output/
+F03_FORMES/public/segments/
+F03_FORMES/public/data.json
+F05_CAMOUFLAGE/output/
+
+# Node.js (F03)
+F03_FORMES/node_modules/
+F03_FORMES/dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Environnement et secrets
+.env
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Vidéos sources (trop lourdes pour Git)
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+
+# Audio source
+*.mp3
+*.wav
+*.flac
+
+# Modèles YOLO (téléchargés à l'exécution)
+*.pt
+*.onnx
