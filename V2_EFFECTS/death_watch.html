@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔ OMNIS-WATCH V1 — Death Watch</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0a; color: #e0e0e0; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; padding: 20px; max-width: 800px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 12px; margin-bottom: 24px; }
+  .header h1 { font-size: 1.4rem; letter-spacing: 3px; color: #e0e0e0; }
+  .header .branch { font-family: 'Courier New', monospace; font-size: 0.75rem; color: #555; }
+  .section { margin-bottom: 24px; }
+  .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: #888; margin-bottom: 10px; border-left: 3px solid #8b0000; padding-left: 10px; }
+  .upload-zone { border: 1px dashed #333; background: #111; border-radius: 2px; padding: 30px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+  .upload-zone:hover { border-color: #8b0000; }
+  .upload-zone.dragover { border-color: #8b0000; background: #1a0a0a; }
+  .upload-zone p { color: #555; font-size: 0.9rem; }
+  .upload-zone input { display: none; }
+  .file-info { background: #111; border: 1px solid #333; border-radius: 2px; padding: 12px; margin-top: 10px; display: none; }
+  .file-info .fname { color: #e0e0e0; font-family: 'Courier New', monospace; font-size: 0.85rem; }
+  .file-info .fsize { color: #666; font-size: 0.75rem; margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  label { font-size: 0.7rem; color: #888; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+  input[type="text"] { width: 100%; background: #111; border: 1px solid #333; border-radius: 2px; color: #e0e0e0; padding: 10px; font-size: 0.9rem; outline: none; font-family: 'Courier New', monospace; }
+  input[type="text"]:focus { border-color: #8b0000; }
+  input[type="text"]::placeholder { color: #444; }
+  input[type="range"] { -webkit-appearance: none; width: 100%; height: 4px; background: #222; border-radius: 2px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: #8b0000; border-radius: 50%; cursor: pointer; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: #8b0000; border-radius: 50%; cursor: pointer; border: none; }
+  .format-btns { display: flex; gap: 8px; }
+  .format-btn { flex: 1; padding: 12px 8px; background: #111; border: 1px solid #333; border-radius: 2px; color: #888; font-size: 0.8rem; cursor: pointer; transition: all 0.15s; text-align: center; }
+  .format-btn:hover { border-color: #555; color: #c0c0c0; }
+  .format-btn.active { background: #1a0a0a; border-color: #8b0000; color: #e0e0e0; }
+  .radio-group { display: flex; gap: 16px; margin-top: 8px; }
+  .radio-group label { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #888; cursor: pointer; text-transform: none; letter-spacing: 0; margin-bottom: 0; }
+  .radio-group input[type="radio"] { accent-color: #8b0000; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-value { font-family: 'Courier New', monospace; font-size: 0.8rem; color: #e0e0e0; min-width: 60px; text-align: right; }
+  .duration-badge { display: inline-block; background: #1a0a0a; border: 1px solid #8b0000; border-radius: 2px; padding: 6px 14px; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #e0e0e0; margin-top: 10px; }
+  .btn { padding: 12px 24px; border: 1px solid #333; border-radius: 2px; color: #c0c0c0; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; background: #1a1a1a; }
+  .btn:hover { border-color: #555; color: #e0e0e0; }
+  .btn-red { background: #8b0000; border-color: #5a0000; color: #e0e0e0; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; }
+  .btn-red:hover { background: #a00000; }
+  .btn-full { display: block; width: 100%; padding: 16px; font-size: 1rem; }
+  .divider { border-top: 1px solid #222; margin: 20px 0; }
+  .json-section { display: none; }
+  .json-box { background: #0d0d0d; border: 1px solid #333; border-radius: 2px; padding: 16px; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #e0e0e0; white-space: pre-wrap; word-break: break-all; }
+  .json-actions { display: flex; gap: 10px; margin-top: 10px; }
+  .hint { font-size: 0.75rem; color: #555; margin-top: 12px; font-family: 'Courier New', monospace; line-height: 1.6; }
+  .hint .step { color: #8b0000; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚔ OMNIS-WATCH V1</h1>
+  <div class="branch">BRANCHE: omniswatchv1</div>
+</div>
+
+<!-- ─── Upload (juste pour info, pas de preview) ─── -->
+<div class="section">
+  <div class="section-title">📥 Source</div>
+  <div class="upload-zone" id="uploadZone">
+    <p>Sélectionner la vidéo (pour info uniquement)</p>
+    <p style="margin-top:6px; font-size:0.7rem; color:#333;">La vidéo ne sera pas uploadée — tout reste local</p>
+    <input type="file" id="fileInput" accept="video/*">
+  </div>
+  <div class="file-info" id="fileInfo">
+    <div class="fname" id="fileName">—</div>
+    <div class="fsize" id="fileSize">—</div>
+  </div>
+</div>
+
+<!-- ─── Timeline manuelle ─── -->
+<div class="section">
+  <div class="section-title">⏱ Timeline</div>
+  <div class="grid-2">
+    <div>
+      <label>IN (début) — HH:MM:SS ou secondes</label>
+      <input type="text" id="inTs" placeholder="00:00:05" value="00:00:00">
+    </div>
+    <div>
+      <label>OUT (fin) — HH:MM:SS ou secondes</label>
+      <input type="text" id="outTs" placeholder="00:00:15" value="00:00:10">
+    </div>
+  </div>
+  <div class="duration-badge" id="durBadge">Durée clip: —</div>
+</div>
+
+<!-- ─── Format / Texte / Volume ─── -->
+<div class="section">
+  <div class="section-title">⚙ Configuration</div>
+  <div class="grid-3">
+    <div>
+      <label>📐 Format</label>
+      <div class="format-btns">
+        <div class="format-btn active" data-w="1080" data-h="1920" onclick="selectFormat(this)">9:16<br><span style="font-size:0.6rem;color:#555">1080×1920</span></div>
+        <div class="format-btn" data-w="1920" data-h="1080" onclick="selectFormat(this)">16:9<br><span style="font-size:0.6rem;color:#555">1920×1080</span></div>
+        <div class="format-btn" data-w="1080" data-h="1080" onclick="selectFormat(this)">1:1<br><span style="font-size:0.6rem;color:#555">1080×1080</span></div>
+      </div>
+    </div>
+    <div>
+      <label>📝 Texte</label>
+      <input type="text" id="textInput" placeholder="Ex: The officer locks on..." style="margin-bottom:8px;">
+      <div class="radio-group">
+        <label><input type="radio" name="textPos" value="bottom" checked> Bas</label>
+        <label><input type="radio" name="textPos" value="top"> Haut</label>
+      </div>
+    </div>
+    <div>
+      <label>🔊 Volume</label>
+      <div class="slider-row">
+        <input type="range" id="volumeSlider" min="0" max="200" step="5" value="100">
+        <div class="slider-value" id="volumeValue">100%</div>
+      </div>
+      <label style="margin-top:10px;">Taille texte</label>
+      <div class="slider-row">
+        <input type="range" id="textSize" min="32" max="96" step="1" value="56">
+        <div class="slider-value" id="textSizeValue">56px</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ─── Generate ─── -->
+<div class="section">
+  <button class="btn btn-red btn-full" onclick="generateConfig()">⚔ Générer Config ⚔</button>
+</div>
+
+<!-- ─── JSON Output ─── -->
+<div class="section json-section" id="jsonSection">
+  <div class="section-title">📋 Configuration JSON</div>
+  <div class="json-box" id="jsonBox"></div>
+  <div class="json-actions">
+    <button class="btn" onclick="copyJSON()">📋 Copier</button>
+    <button class="btn" onclick="downloadJSON()">📥 Télécharger</button>
+  </div>
+  <div class="hint">
+    <span class="step">→</span> Copie ce JSON<br>
+    <span class="step">→</span> Upload ta vidéo dans le chat<br>
+    <span class="step">→</span> Colle le JSON dans le chat<br>
+    <span class="step">→</span> Le système génère le clip
+  </div>
+</div>
+
+<script>
+  let selectedFormat = { w: 1080, h: 1920 };
+  let fileName = 'video.mp4';
+
+  // ─── Upload (info seulement) ───
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+  function handleFile(file) {
+    fileName = file.name;
+    document.getElementById('fileName').textContent = '📄 ' + file.name;
+    document.getElementById('fileSize').textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB';
+    document.getElementById('fileInfo').style.display = 'block';
+  }
+
+  // ─── Format ───
+  function selectFormat(el) {
+    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedFormat = { w: parseInt(el.dataset.w), h: parseInt(el.dataset.h) };
+  }
+
+  // ─── Sliders ───
+  document.getElementById('volumeSlider').addEventListener('input', (e) => {
+    document.getElementById('volumeValue').textContent = e.target.value + '%';
+  });
+  document.getElementById('textSize').addEventListener('input', (e) => {
+    document.getElementById('textSizeValue').textContent = e.target.value + 'px';
+  });
+
+  // ─── Duration calc ───
+  function parseTS(str) {
+    str = str.trim();
+    if (str.includes(':')) {
+      const p = str.split(':').map(parseFloat);
+      if (p.length === 3) return p[0]*3600 + p[1]*60 + p[2];
+      if (p.length === 2) return p[0]*60 + p[1];
+      return p[0];
+    }
+    return parseFloat(str) || 0;
+  }
+
+  function updateDur() {
+    const dur = Math.max(0, parseTS(document.getElementById('outTs').value) - parseTS(document.getElementById('inTs').value));
+    document.getElementById('durBadge').textContent = 'Durée clip: ' + dur.toFixed(1) + 's';
+  }
+
+  document.getElementById('inTs').addEventListener('input', updateDur);
+  document.getElementById('outTs').addEventListener('input', updateDur);
+
+  // ─── Generate JSON ───
+  function generateConfig() {
+    const config = {
+      filename: fileName,
+      in_timestamp: document.getElementById('inTs').value.trim(),
+      out_timestamp: document.getElementById('outTs').value.trim(),
+      width: selectedFormat.w,
+      height: selectedFormat.h,
+      text: document.getElementById('textInput').value.trim() || null,
+      text_position: document.querySelector('input[name="textPos"]:checked').value,
+      text_fontsize: parseInt(document.getElementById('textSize').value),
+      volume: parseInt(document.getElementById('volumeSlider').value)
+    };
+
+    const jsonStr = JSON.stringify(config, null, 2);
+    document.getElementById('jsonBox').textContent = jsonStr;
+    document.getElementById('jsonSection').style.display = 'block';
+    document.getElementById('jsonSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── Copy ───
+  function copyJSON() {
+    navigator.clipboard.writeText(document.getElementById('jsonBox').textContent).then(() => {
+      event.target.textContent = '✅ Copié !';
+      setTimeout(() => { event.target.textContent = '📋 Copier'; }, 2000);
+    });
+  }
+
+  // ─── Download ───
+  function downloadJSON() {
+    const blob = new Blob([document.getElementById('jsonBox').textContent], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'clip_config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Init
+  updateDur();
+</script>
+
+</body>
+</html>
