@@ -46,7 +46,10 @@ L'opérateur ne code jamais. Il pilote via l'interface Death Watch.
 | 12 | Prévisualisation vidéo avant clipping | SCELLÉ | 2026-07-07 |
 | 13 | Indicateur durée clip en temps réel | SCELLÉ | 2026-07-07 |
 | 14 | Aperçu du clip + download | SCELLÉ | 2026-07-07 |
-| 15 | Test bout-en-bout avec vidéo réelle | SCELLÉ | 2026-07-07 |
+| 15 | Test bout-en-bout avec vidéo réelle | SCELLÉ | 2026-07-08 |
+| 16 | Viewer HTML (GitHub Pages + timeline cliquable + JSON) | SCELLÉ | 2026-07-08 |
+| 17 | Blur-pad toggle (Étirer / Blur-pad) | SCELLÉ | 2026-07-08 |
+| 18 | Fix blur-pad (-vf → -filter_complex) | SCELLÉ | 2026-07-08 |
 
 ---
 
@@ -70,8 +73,36 @@ L'opérateur ne code jamais. Il pilote via l'interface Death Watch.
 | 2026-07-07 | Test bout-en-bout : vidéo 10s 640×480 → clip 6s 1080×1920 + texte + volume 150% | ✓ |
 | 2026-07-07 | Test 16:9 : clip 5s 1920×1080 + texte + volume 50% | ✓ |
 | 2026-07-07 | Test --info : métadonnées vidéo affichées correctement | ✓ |
+| 2026-07-08 | Viewer HTML sur GitHub Pages (vidéo embarquée + timeline cliquable) | ✓ |
+| 2026-07-08 | Test réel viewer : vidéo 16.5s 640×360 → JSON → clip 1080×1920 + texte | ✓ |
+| 2026-07-08 | Blur-pad toggle (Étirer / Blur-pad) ajouté au viewer | ✓ |
+| 2026-07-08 | Fix blur-pad : -vf → -filter_complex (split multi-flux) | ✓ |
+| 2026-07-08 | Test réel blur-pad : vidéo horizontale → 9:16 blur-pad + texte 70px | ✓ |
+| 2026-07-08 | V1 CLIPPING SCELLÉE — pipeline complet validé | ✓ |
 
 ---
+
+## Problèmes rencontrés et solutions (V1)
+
+| Problème | Solution | Date |
+|----------|----------|------|
+| Navigateur ne lit pas la vidéo (codec non supporté) | Viewer sur GitHub Pages avec vidéo H.264 embarquée | 2026-07-08 |
+| FFmpeg.wasm ne charge pas (COOP/COEP requis) | Abandon FFmpeg.wasm → FFmpeg natif sandbox | 2026-07-08 |
+| Tunnel localtunnel trop lent pour upload fichiers | Upload via chat (Gate 1) au lieu de Streamlit | 2026-07-08 |
+| Streamlit non exposable depuis sandbox | Viewer HTML statique sur GitHub Pages | 2026-07-08 |
+| Blur-pad casse avec -vf (split multi-flux) | Passage à -filter_complex + -map | 2026-07-08 |
+| Texte ne s'affiche pas (drawtext sans police) | FFmpeg natif gère les polices système | 2026-07-08 |
+
+## Architecture finale V1
+
+```
+Viewer HTML (GitHub Pages)     →     Chat (Gate 1)     →     clip.py (sandbox)     →     Chat (Gate 4)
+vidéo embarquée + timeline           JSON collé              FFmpeg natif                clip exporté
+IN/OUT cliquables                                             coupe + scale               .mp4 téléchargeable
+format + blur-pad + speed                                      + texte + volume
+texte + volume                                                 + blur-pad + speed
+→ génère JSON
+```
 
 ## Prochaines étapes (après V1 validée)
 
