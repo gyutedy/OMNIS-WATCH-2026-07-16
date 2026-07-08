@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>⚔ OMNIS-WATCH V1 — Viewer</title>
+<title>⚔ OMNIS-WATCH V2 — Viewer</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #0a0a0a; color: #e0e0e0; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; padding: 20px; max-width: 900px; margin: 0 auto; }
@@ -47,9 +47,6 @@
   .radio-group { display: flex; gap: 12px; margin-top: 6px; }
   .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: #888; cursor: pointer; text-transform: none; letter-spacing: 0; margin-bottom: 0; }
   .radio-group input { accent-color: #8b0000; }
-  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-  .checkbox-row label { font-size: 0.75rem; color: #888; text-transform: none; letter-spacing: 0; margin-bottom: 0; cursor: pointer; }
-  .checkbox-row input { accent-color: #8b0000; }
   .duration-badge { display: inline-block; background: #1a0a0a; border: 1px solid #8b0000; border-radius: 2px; padding: 4px 12px; font-family: 'Courier New', monospace; font-size: 0.8rem; color: #e0e0e0; margin-top: 8px; }
   .btn { padding: 14px; border: 1px solid #333; border-radius: 2px; color: #c0c0c0; font-size: 0.85rem; cursor: pointer; background: #1a1a1a; transition: all 0.15s; }
   .btn:hover { border-color: #555; color: #e0e0e0; }
@@ -65,13 +62,24 @@
   .loading { text-align: center; padding: 40px; color: #555; font-family: 'Courier New', monospace; }
   .hidden { display: none !important; }
   #blurBtns { margin-top: 8px; }
+  /* ─── Effects V2 ─── */
+  .effects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .effects-grid { grid-template-columns: 1fr; } }
+  .effect-toggle { display: flex; align-items: center; gap: 8px; padding: 10px; background: #111; border: 1px solid #333; border-radius: 2px; cursor: pointer; transition: all 0.15s; }
+  .effect-toggle:hover { border-color: #555; }
+  .effect-toggle.active { border-color: #8b0000; background: #1a0a0a; }
+  .effect-toggle input { accent-color: #8b0000; }
+  .effect-toggle label { font-size: 0.8rem; color: #c0c0c0; text-transform: none; letter-spacing: 0; margin-bottom: 0; cursor: pointer; }
+  .effect-params { margin-top: 10px; }
+  .effect-param { margin-bottom: 8px; }
+  .effect-param.hidden { display: none; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>⚔ OMNIS-WATCH V1</h1>
-  <div class="branch">VIEWER — omniswatchv1</div>
+  <h1>⚔ OMNIS-WATCH V2</h1>
+  <div class="branch">VIEWER — omniswatchv2</div>
 </div>
 
 <div class="loading" id="loading">⏳ Chargement de la vidéo...</div>
@@ -121,7 +129,7 @@
         <div class="format-btn" data-w="1920" data-h="1080" onclick="selectFormat(this)">16:9<br><span style="font-size:0.55rem;color:#555">1920×1080</span></div>
         <div class="format-btn" data-w="1080" data-h="1080" onclick="selectFormat(this)">1:1<br><span style="font-size:0.55rem;color:#555">1080×1080</span></div>
       </div>
-      <div class="format-btns" id="blurBtns">
+      <div class="format-btns hidden" id="blurBtns">
         <div class="format-btn active" data-blur="false" onclick="selectBlur(this)">Étirer</div>
         <div class="format-btn" data-blur="true" onclick="selectBlur(this)">Blur-pad</div>
       </div>
@@ -154,6 +162,74 @@
   </div>
 </div>
 
+<!-- ─── Effets V2 ─── -->
+<div class="section hidden" id="effectsSection">
+  <div class="section-title">⚡ Effets visuels</div>
+  <div class="effects-grid">
+    <div class="effect-toggle" id="toggle-zoom" onclick="toggleEffect('zoom')">
+      <input type="checkbox" id="fx-zoom">
+      <label for="fx-zoom">🔍 Zoom cinématique</label>
+    </div>
+    <div class="effect-toggle" id="toggle-shake" onclick="toggleEffect('shake')">
+      <input type="checkbox" id="fx-shake">
+      <label for="fx-shake">📳 Shake (tremblement)</label>
+    </div>
+    <div class="effect-toggle" id="toggle-fadein" onclick="toggleEffect('fadein')">
+      <input type="checkbox" id="fx-fadein">
+      <label for="fx-fadein">🎬 Fade in</label>
+    </div>
+    <div class="effect-toggle" id="toggle-fadeout" onclick="toggleEffect('fadeout')">
+      <input type="checkbox" id="fx-fadeout">
+      <label for="fx-fadeout">🎬 Fade out</label>
+    </div>
+    <div class="effect-toggle" id="toggle-vignette" onclick="toggleEffect('vignette')">
+      <input type="checkbox" id="fx-vignette">
+      <label for="fx-vignette">🌑 Vignette</label>
+    </div>
+    <div class="effect-toggle" id="toggle-preset4k" onclick="toggleEffect('preset4k')">
+      <input type="checkbox" id="fx-preset4k">
+      <label for="fx-preset4k">✨ Preset 4K</label>
+    </div>
+  </div>
+  <div class="effect-params">
+    <div class="effect-param hidden" id="param-zoom">
+      <label>Zoom intensité</label>
+      <div class="slider-row">
+        <input type="range" id="zoomIntensity" min="1.0" max="2.0" step="0.05" value="1.25">
+        <div class="slider-value" id="zoomVal">1.25x</div>
+      </div>
+    </div>
+    <div class="effect-param hidden" id="param-shake">
+      <label>Shake intensité (px)</label>
+      <div class="slider-row">
+        <input type="range" id="shakeIntensity" min="1" max="20" step="1" value="8">
+        <div class="slider-value" id="shakeVal">8px</div>
+      </div>
+    </div>
+    <div class="effect-param hidden" id="param-fadein">
+      <label>Fade in durée (s)</label>
+      <div class="slider-row">
+        <input type="range" id="fadeinDur" min="0.1" max="2.0" step="0.1" value="0.5">
+        <div class="slider-value" id="fadeinVal">0.5s</div>
+      </div>
+    </div>
+    <div class="effect-param hidden" id="param-fadeout">
+      <label>Fade out durée (s)</label>
+      <div class="slider-row">
+        <input type="range" id="fadeoutDur" min="0.1" max="2.0" step="0.1" value="0.5">
+        <div class="slider-value" id="fadeoutVal">0.5s</div>
+      </div>
+    </div>
+    <div class="effect-param hidden" id="param-vignette">
+      <label>Vignette intensité</label>
+      <div class="slider-row">
+        <input type="range" id="vignetteIntensity" min="0" max="1" step="0.05" value="0.5">
+        <div class="slider-value" id="vignetteVal">0.50</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="divider hidden" id="divider1"></div>
 
 <div class="section hidden" id="generateSection">
@@ -177,10 +253,11 @@
   let inPoint = null, outPoint = null;
   let selectedFormat = { w: 1080, h: 1920 };
   let duration = 0;
+  let activeEffects = {};
 
   const video = document.getElementById('video');
 
-  // ─── Auto-charger la vidéo depuis GitHub Pages ───
+  // ─── Auto-charger la vidéo ───
   video.src = 'source.mp4';
   video.load();
 
@@ -191,9 +268,8 @@
     document.getElementById('mSize').textContent = '467 KB';
     document.getElementById('mAudio').textContent = 'OUI';
     document.getElementById('labelEnd').textContent = formatTime(duration);
-
     document.getElementById('loading').classList.add('hidden');
-    ['mainSection','timelineSection','configSection','divider1','generateSection'].forEach(id => {
+    ['mainSection','timelineSection','configSection','effectsSection','divider1','generateSection'].forEach(id => {
       document.getElementById(id).classList.remove('hidden');
     });
   }, { once: true });
@@ -246,6 +322,7 @@
     return `${String(m).padStart(2,'0')}:${s.toFixed(1).padStart(4,'0')}`;
   }
 
+  // ─── Format ───
   function selectFormat(el) {
     document.querySelectorAll('.format-btns:not(#blurBtns) .format-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
@@ -260,12 +337,64 @@
     el.classList.add('active');
   }
 
+  // ─── Sliders ───
   document.getElementById('textSize').addEventListener('input', e => { document.getElementById('textSizeVal').textContent = e.target.value + 'px'; });
   document.getElementById('speedSlider').addEventListener('input', e => { document.getElementById('speedVal').textContent = parseFloat(e.target.value).toFixed(2) + 'x'; });
   document.getElementById('volumeSlider').addEventListener('input', e => { document.getElementById('volumeVal').textContent = e.target.value + '%'; });
+  document.getElementById('zoomIntensity').addEventListener('input', e => { document.getElementById('zoomVal').textContent = parseFloat(e.target.value).toFixed(2) + 'x'; });
+  document.getElementById('shakeIntensity').addEventListener('input', e => { document.getElementById('shakeVal').textContent = e.target.value + 'px'; });
+  document.getElementById('fadeinDur').addEventListener('input', e => { document.getElementById('fadeinVal').textContent = parseFloat(e.target.value).toFixed(1) + 's'; });
+  document.getElementById('fadeoutDur').addEventListener('input', e => { document.getElementById('fadeoutVal').textContent = parseFloat(e.target.value).toFixed(1) + 's'; });
+  document.getElementById('vignetteIntensity').addEventListener('input', e => { document.getElementById('vignetteVal').textContent = parseFloat(e.target.value).toFixed(2); });
 
+  // ─── Effects toggles ───
+  function toggleEffect(name) {
+    const cb = document.getElementById('fx-' + name);
+    cb.checked = !cb.checked;
+    const toggle = document.getElementById('toggle-' + name);
+    if (cb.checked) {
+      toggle.classList.add('active');
+      activeEffects[name] = true;
+      // Show params
+      const param = document.getElementById('param-' + name);
+      if (param) param.classList.remove('hidden');
+    } else {
+      toggle.classList.remove('active');
+      delete activeEffects[name];
+      const param = document.getElementById('param-' + name);
+      if (param) param.classList.add('hidden');
+    }
+  }
+
+  // ─── Generate JSON ───
   function generateJSON() {
     if (inPoint === null || outPoint === null) { alert('Clique sur IN et OUT sur la timeline !'); return; }
+
+    const effects = {};
+    if (document.getElementById('fx-zoom').checked) {
+      effects.zoom_climax = true;
+      effects.zoom_intensity = parseFloat(document.getElementById('zoomIntensity').value);
+    }
+    if (document.getElementById('fx-shake').checked) {
+      effects.shake = true;
+      effects.shake_intensity = parseInt(document.getElementById('shakeIntensity').value);
+    }
+    if (document.getElementById('fx-fadein').checked) {
+      effects.fade_in = true;
+      effects.fade_in_duration = parseFloat(document.getElementById('fadeinDur').value);
+    }
+    if (document.getElementById('fx-fadeout').checked) {
+      effects.fade_out = true;
+      effects.fade_out_duration = parseFloat(document.getElementById('fadeoutDur').value);
+    }
+    if (document.getElementById('fx-vignette').checked) {
+      effects.vignette = true;
+      effects.vignette_intensity = parseFloat(document.getElementById('vignetteIntensity').value);
+    }
+    if (document.getElementById('fx-preset4k').checked) {
+      effects.preset_4k = true;
+    }
+
     const config = {
       in_timestamp: inPoint.toFixed(3),
       out_timestamp: outPoint.toFixed(3),
@@ -276,8 +405,10 @@
       text: document.getElementById('textInput').value.trim() || null,
       text_position: document.querySelector('input[name="textPos"]:checked').value,
       text_fontsize: parseInt(document.getElementById('textSize').value),
-      volume: parseInt(document.getElementById('volumeSlider').value)
+      volume: parseInt(document.getElementById('volumeSlider').value),
+      effects: Object.keys(effects).length > 0 ? effects : null
     };
+
     document.getElementById('jsonBox').textContent = JSON.stringify(config, null, 2);
     document.getElementById('jsonSection').style.display = 'block';
     document.getElementById('jsonSection').scrollIntoView({ behavior: 'smooth' });
