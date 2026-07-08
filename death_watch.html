@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔ OMNIS-WATCH V1 — Death Watch</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* ─── Header ─── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+    color: #e0e0e0;
+  }
+  .header .branch {
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    color: #555;
+  }
+
+  /* ─── FFmpeg status badge ─── */
+  .ffmpeg-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid #333;
+    border-radius: 2px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    color: #555;
+    margin-left: 12px;
+  }
+  .ffmpeg-status.ready { border-color: #2d5a2d; color: #4a4; }
+  .ffmpeg-status.loading { border-color: #8b6914; color: #daa520; }
+  .ffmpeg-status.error { border-color: #8b0000; color: #c33; }
+
+  /* ─── Sections ─── */
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #888;
+    margin-bottom: 12px;
+    border-left: 3px solid #8b0000;
+    padding-left: 10px;
+  }
+
+  /* ─── Upload ─── */
+  .upload-zone {
+    border: 1px dashed #333;
+    background: #111;
+    border-radius: 2px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .upload-zone:hover { border-color: #8b0000; }
+  .upload-zone.dragover { border-color: #8b0000; background: #1a0a0a; }
+  .upload-zone p { color: #555; font-size: 0.9rem; }
+  .upload-zone input { display: none; }
+
+  /* ─── Video preview ─── */
+  .video-wrapper { display: none; margin-top: 16px; }
+  .video-wrapper video {
+    max-width: 100%;
+    max-height: 300px;
+    border: 1px solid #333;
+    border-radius: 2px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* ─── Metrics ─── */
+  .metrics { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .metric {
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    padding: 10px 16px;
+    min-width: 100px;
+  }
+  .metric-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 4px;
+  }
+  .metric-value {
+    font-size: 1rem;
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ─── Timeline ─── */
+  .timeline-bar {
+    position: relative;
+    height: 40px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    margin: 12px 0 8px 0;
+    overflow: hidden;
+  }
+  .timeline-track {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    background: rgba(139, 0, 0, 0.3);
+    border-left: 2px solid #e0e0e0;
+    border-right: 2px solid #e0e0e0;
+  }
+
+  /* ─── Sliders ─── */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .slider-row label {
+    font-size: 0.75rem;
+    color: #888;
+    min-width: 60px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    flex: 1;
+    height: 4px;
+    background: #222;
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #8b0000;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: #8b0000;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+  .slider-value {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #e0e0e0;
+    min-width: 90px;
+    text-align: right;
+  }
+
+  /* ─── Grid ─── */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  /* ─── Format buttons ─── */
+  .format-btns { display: flex; gap: 8px; }
+  .format-btn {
+    flex: 1;
+    padding: 10px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    color: #888;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .format-btn:hover { border-color: #555; color: #c0c0c0; }
+  .format-btn.active {
+    background: #1a0a0a;
+    border-color: #8b0000;
+    color: #e0e0e0;
+  }
+
+  /* ─── Inputs ─── */
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    color: #e0e0e0;
+    padding: 10px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus { border-color: #8b0000; }
+  input[type="text"]::placeholder { color: #444; }
+
+  /* ─── Radio ─── */
+  .radio-group { display: flex; gap: 16px; margin-top: 8px; }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #888;
+    cursor: pointer;
+  }
+  .radio-group input[type="radio"] { accent-color: #8b0000; }
+
+  /* ─── Buttons ─── */
+  .btn {
+    padding: 12px 24px;
+    border: 1px solid #333;
+    border-radius: 2px;
+    color: #c0c0c0;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: #1a1a1a;
+  }
+  .btn:hover { border-color: #555; color: #e0e0e0; }
+  .btn-red {
+    background: #8b0000;
+    border-color: #5a0000;
+    color: #e0e0e0;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .btn-red:hover { background: #a00000; }
+  .btn-red:disabled {
+    background: #222;
+    border-color: #333;
+    color: #444;
+    cursor: not-allowed;
+  }
+  .btn-full { display: block; width: 100%; padding: 16px; font-size: 1rem; }
+
+  /* ─── Progress bar ─── */
+  .progress-bar {
+    height: 6px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #8b0000;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  /* ─── Log terminal ─── */
+  .log-box {
+    background: #0d0d0d;
+    border: 1px solid #333;
+    border-radius: 2px;
+    padding: 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #888;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 12px;
+  }
+  .log-box .log-success { color: #4a4; }
+  .log-box .log-error { color: #c33; }
+  .log-box .log-info { color: #e0e0e0; }
+  .log-box .log-warn { color: #daa520; }
+
+  /* ─── Result ─── */
+  .result-section { display: none; }
+  .result-section video {
+    max-width: 100%;
+    max-height: 400px;
+    border: 1px solid #8b0000;
+    border-radius: 2px;
+    display: block;
+    margin: 12px auto;
+  }
+
+  /* ─── Mode selector ─── */
+  .mode-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 10px;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 2px;
+    color: #666;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .mode-btn:hover { border-color: #555; color: #999; }
+  .mode-btn.active {
+    background: #1a0a0a;
+    border-color: #8b0000;
+    color: #e0e0e0;
+  }
+
+  /* ─── Duration badge ─── */
+  .duration-badge {
+    display: inline-block;
+    background: #1a0a0a;
+    border: 1px solid #8b0000;
+    border-radius: 2px;
+    padding: 4px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #e0e0e0;
+    margin-top: 8px;
+  }
+
+  /* ─── Divider ─── */
+  .divider { border-top: 1px solid #222; margin: 24px 0; }
+
+  /* ─── Hint ─── */
+  .hint {
+    text-align: center;
+    padding: 60px 20px;
+    color: #444;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+  }
+  .hint span { font-size: 0.75rem; color: #333; }
+
+  /* ─── Hidden ─── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<div class="header">
+  <div>
+    <h1>⚔ OMNIS-WATCH V1</h1>
+    <span class="ffmpeg-status" id="ffmpegStatus">FFmpeg: en attente</span>
+  </div>
+  <div class="branch">BRANCHE: omniswatchv1</div>
+</div>
+
+<!-- ─── Upload ─── -->
+<div class="section">
+  <div class="section-title">📥 Source</div>
+  <div class="upload-zone" id="uploadZone">
+    <p>Déposer la vidéo ici ou cliquer pour parcourir</p>
+    <p style="margin-top:8px; font-size:0.75rem; color:#333;">MP4 · MKV · AVI · MOV · WEBM — tout format</p>
+    <input type="file" id="fileInput" accept="video/*">
+  </div>
+
+  <div class="video-wrapper" id="videoWrapper">
+    <video id="videoPreview" controls></video>
+    <div class="metrics" id="metrics">
+      <div class="metric"><div class="metric-label">Résolution</div><div class="metric-value" id="metricRes">—</div></div>
+      <div class="metric"><div class="metric-label">Durée</div><div class="metric-value" id="metricDur">—</div></div>
+      <div class="metric"><div class="metric-label">Audio</div><div class="metric-value" id="metricAudio">—</div></div>
+      <div class="metric"><div class="metric-label">Taille</div><div class="metric-value" id="metricSize">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Mode selector (affiché si native fail) ─── -->
+<div class="section hidden" id="modeSection">
+  <div class="section-title">🔧 Mode</div>
+  <div class="mode-selector">
+    <div class="mode-btn active" data-mode="convert" onclick="selectMode(this)">🔄 Convertir (FFmpeg)</div>
+    <div class="mode-btn" data-mode="manual" onclick="selectMode(this)">✍ Manuel (sans preview)</div>
+  </div>
+</div>
+
+<!-- ─── Convert panel ─── -->
+<div class="section hidden" id="convertPanel">
+  <div class="section-title">🔄 Conversion</div>
+  <p style="font-size:0.8rem; color:#666; margin-bottom:12px;">
+    Le navigateur ne peut pas lire ce format. FFmpeg.wasm va convertir un proxy pour la preview.
+  </p>
+  <button class="btn btn-red" onclick="convertProxy()" id="convertBtn">🔄 Convertir pour preview</button>
+  <div class="progress-bar hidden" id="convertProgress"><div class="progress-fill" id="convertFill"></div></div>
+</div>
+
+<!-- ─── Manual timestamp input ─── -->
+<div class="section hidden" id="manualPanel">
+  <div class="section-title">⏱ Timestamps manuels</div>
+  <p style="font-size:0.8rem; color:#666; margin-bottom:12px;">
+    Pas de preview. Entre les timestamps au format HH:MM:SS ou en secondes.
+  </p>
+  <div class="grid-3">
+    <div>
+      <label style="font-size:0.75rem; color:#888; text-transform:uppercase;">IN (début)</label>
+      <input type="text" id="manualIn" placeholder="00:00:05" value="00:00:00">
+    </div>
+    <div>
+      <label style="font-size:0.75rem; color:#888; text-transform:uppercase;">OUT (fin)</label>
+      <input type="text" id="manualOut" placeholder="00:00:15" value="00:00:10">
+    </div>
+    <div>
+      <label style="font-size:0.75rem; color:#888; text-transform:uppercase;">Durée estimée</label>
+      <div class="metric-value" id="manualDur" style="padding:10px;">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Timeline (native ou après convert) ─── -->
+<div class="section hidden" id="timelineSection">
+  <div class="section-title">⏱ Timeline</div>
+  <div class="timeline-bar"><div class="timeline-track" id="timelineTrack"></div></div>
+  <div class="slider-row">
+    <label>IN</label>
+    <input type="range" id="inSlider" min="0" max="100" step="0.1" value="0">
+    <div class="slider-value" id="inValue">00:00:00.000</div>
+  </div>
+  <div class="slider-row">
+    <label>OUT</label>
+    <input type="range" id="outSlider" min="0" max="100" step="0.1" value="100">
+    <div class="slider-value" id="outValue">00:00:00.000</div>
+  </div>
+  <div class="duration-badge" id="durBadge">Durée clip: 0.0s</div>
+</div>
+
+<!-- ─── Format / Texte / Volume ─── -->
+<div class="section hidden" id="configSection">
+  <div class="section-title">⚙ Configuration</div>
+  <div class="grid-3">
+    <div>
+      <div class="section-title" style="font-size:0.7rem;">📐 Format</div>
+      <div class="format-btns">
+        <div class="format-btn active" data-w="1080" data-h="1920" onclick="selectFormat(this)">9:16<br><span style="font-size:0.65rem;color:#555">1080×1920</span></div>
+        <div class="format-btn" data-w="1920" data-h="1080" onclick="selectFormat(this)">16:9<br><span style="font-size:0.65rem;color:#555">1920×1080</span></div>
+        <div class="format-btn" data-w="1080" data-h="1080" onclick="selectFormat(this)">1:1<br><span style="font-size:0.65rem;color:#555">1080×1080</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title" style="font-size:0.7rem;">📝 Texte</div>
+      <input type="text" id="textInput" placeholder="Ex: The officer locks on...">
+      <div class="radio-group">
+        <label><input type="radio" name="textPos" value="bottom" checked> Bas</label>
+        <label><input type="radio" name="textPos" value="top"> Haut</label>
+      </div>
+      <div class="slider-row" style="margin-top:8px;">
+        <label>Taille</label>
+        <input type="range" id="textSize" min="32" max="96" step="1" value="56">
+        <div class="slider-value" id="textSizeValue">56px</div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title" style="font-size:0.7rem;">🔊 Volume</div>
+      <div class="slider-row">
+        <input type="range" id="volumeSlider" min="0" max="200" step="5" value="100">
+        <div class="slider-value" id="volumeValue">100%</div>
+      </div>
+      <p style="font-size:0.7rem; color:#444; margin-top:8px;">100% = volume original</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider hidden" id="divider1"></div>
+
+<!-- ─── Generate ─── -->
+<div class="section hidden" id="generateSection">
+  <button class="btn btn-red btn-full" id="generateBtn" onclick="generateClip()">⚔ Générer le clip ⚔</button>
+  <button class="btn btn-full" style="margin-top:10px;" id="jsonBtn" onclick="generateJSON()">📋 Générer JSON (fallback chat)</button>
+  <button class="btn" style="margin-top:10px;" onclick="resetAll()">🔄 Réinitialiser</button>
+</div>
+
+<!-- ─── JSON fallback output ─── -->
+<div class="section hidden" id="jsonFallbackSection">
+  <div class="section-title">📋 JSON pour le chat</div>
+  <p style="font-size:0.8rem; color:#888; margin-bottom:12px;">
+    FFmpeg.wasm n'a pas pu se charger. Copie ce JSON + upload ta vidéo dans le chat.
+  </p>
+  <div class="log-box" id="jsonBox" style="color:#e0e0e0;"></div>
+  <div style="display:flex; gap:10px; margin-top:10px;">
+    <button class="btn" onclick="copyJSONFallback()">📋 Copier</button>
+  </div>
+</div>
+
+<!-- ─── Progress + Log ─── -->
+<div class="section hidden" id="processingSection">
+  <div class="section-title">⚙ Traitement FFmpeg.wasm</div>
+  <div class="progress-bar"><div class="progress-fill" id="processFill"></div></div>
+  <div class="log-box" id="logBox"></div>
+</div>
+
+<!-- ─── Result ─── -->
+<div class="section result-section" id="resultSection">
+  <div class="section-title">🎯 Résultat</div>
+  <video id="resultVideo" controls></video>
+  <div style="text-align:center; margin-top:12px;">
+    <button class="btn btn-red" onclick="downloadResult()">📥 Télécharger le clip</button>
+  </div>
+  <div class="metrics" style="margin-top:16px;">
+    <div class="metric"><div class="metric-label">Format</div><div class="metric-value" id="resultFormat">—</div></div>
+    <div class="metric"><div class="metric-label">Durée</div><div class="metric-value" id="resultDur">—</div></div>
+    <div class="metric"><div class="metric-label">Taille</div><div class="metric-value" id="resultSize">—</div></div>
+  </div>
+</div>
+
+<!-- ─── Hint ─── -->
+<div class="hint" id="hint">
+  ↑ Déposer une vidéo pour commencer<br>
+  <span>Tout reste local — FFmpeg.wasm tourne dans le navigateur</span>
+</div>
+
+<!-- ─── FFmpeg.wasm scripts ─── -->
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+
+<script>
+  // ─── State ───
+  let videoDuration = 0;
+  let videoWidth = 0;
+  let videoHeight = 0;
+  let hasAudio = false;
+  let selectedFormat = { w: 1080, h: 1920 };
+  let currentMode = 'native'; // native, convert, manual
+  let originalFile = null;
+  let originalFileName = 'input';
+  let proxyUrl = null;
+  let resultBlobUrl = null;
+  let resultBlob = null;
+  let ffmpeg = null;
+  let ffmpegReady = false;
+
+  // ─── Elements ───
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  const videoWrapper = document.getElementById('videoWrapper');
+  const videoPreview = document.getElementById('videoPreview');
+  const hint = document.getElementById('hint');
+  const ffmpegStatusEl = document.getElementById('ffmpegStatus');
+
+  // ─── FFmpeg.wasm init (lazy) ───
+  async function initFFmpeg() {
+    if (ffmpegReady || ffmpeg) return;
+    try {
+      ffmpegStatusEl.className = 'ffmpeg-status loading';
+      ffmpegStatusEl.textContent = 'FFmpeg: chargement...';
+
+      const { FFmpeg } = FFmpegWASM;
+      const { toBlobURL } = FFmpegUtil;
+
+      ffmpeg = new FFmpeg();
+
+      // Single-threaded core — fonctionne sans SharedArrayBuffer (file://)
+      const baseURL = 'https://unpkg.com/@ffmpeg/core-st@0.12.6/dist/umd';
+
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+      });
+
+      ffmpegReady = true;
+      ffmpegStatusEl.className = 'ffmpeg-status ready';
+      ffmpegStatusEl.textContent = 'FFmpeg: prêt ✓';
+      log('FFmpeg.wasm (single-thread) chargé et prêt', 'success');
+    } catch (e) {
+      ffmpegStatusEl.className = 'ffmpeg-status error';
+      ffmpegStatusEl.textContent = 'FFmpeg: erreur';
+      log('Erreur chargement FFmpeg.wasm: ' + e.message, 'error');
+      log('Mode manuel disponible — génère un JSON pour le chat', 'warn');
+      console.error(e);
+    }
+  }
+
+  // ─── Log helper ───
+  function log(msg, type = 'info') {
+    const box = document.getElementById('logBox');
+    const line = document.createElement('div');
+    line.className = 'log-' + type;
+    line.textContent = '> ' + msg;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // ─── Upload handlers ───
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    console.log('Fichier:', file.name, file.type, file.size);
+    originalFile = file;
+    originalFileName = file.name.replace(/\.[^.]+$/, '') || 'input';
+
+    // Taille
+    const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+    document.getElementById('metricSize').textContent = `${sizeMB} MB`;
+
+    // Indicateur
+    uploadZone.innerHTML = '<p style="color:#8b0000;">⏳ Analyse de ' + file.name + '...</p>';
+
+    // Essayer lecture native
+    const url = URL.createObjectURL(file);
+    videoPreview.src = url;
+    videoPreview.load();
+
+    const timeout = setTimeout(() => {
+      // Native fail → mode convert/manual
+      nativeFailed('Timeout: navigateur ne peut pas lire ce format');
+    }, 5000);
+
+    videoPreview.addEventListener('loadedmetadata', () => {
+      clearTimeout(timeout);
+      if (videoPreview.videoWidth > 0 && videoPreview.videoHeight > 0) {
+        nativeSuccess();
+      } else {
+        nativeFailed('Métadonnées invalides');
+      }
+    }, { once: true });
+
+    videoPreview.addEventListener('error', () => {
+      clearTimeout(timeout);
+      nativeFailed('Erreur de lecture navigateur');
+    }, { once: true });
+  }
+
+  function nativeSuccess() {
+    currentMode = 'native';
+    videoDuration = videoPreview.duration;
+    videoWidth = videoPreview.videoWidth;
+    videoHeight = videoPreview.videoHeight;
+    hasAudio = videoPreview.mozHasAudio || !!videoPreview.webkitAudioDecodedByteCount ||
+      (videoPreview.audioTracks && videoPreview.audioTracks.length > 0);
+
+    showInterface();
+    document.getElementById('metricRes').textContent = `${videoWidth}×${videoHeight}`;
+    document.getElementById('metricDur').textContent = `${videoDuration.toFixed(1)}s`;
+    document.getElementById('metricAudio').textContent = hasAudio ? 'OUI' : 'NON';
+
+    // Configurer sliders
+    setupSliders(videoDuration);
+  }
+
+  function nativeFailed(reason) {
+    console.log('Native fail:', reason);
+    currentMode = 'convert';
+
+    // Cacher video preview native
+    videoPreview.src = '';
+    videoWrapper.classList.add('hidden');
+
+    // Afficher mode selector
+    document.getElementById('modeSection').classList.remove('hidden');
+    showConvertPanel();
+    showConfig();
+
+    // Init FFmpeg en arrière-plan
+    initFFmpeg();
+
+    // Afficher upload zone avec option de re-upload
+    uploadZone.innerHTML = `
+      <p style="color:#c33;">❌ ${reason}</p>
+      <p style="margin-top:8px; font-size:0.8rem; color:#888;">${originalFile.name} (${(originalFile.size/1024/1024).toFixed(1)} MB)</p>
+      <p style="margin-top:8px; font-size:0.75rem; color:#555;">Choisir un mode ci-dessous ou charger une autre vidéo</p>
+      <input type="file" id="fileInput2" accept="video/*">
+    `;
+    document.getElementById('fileInput2').addEventListener('change', (e) => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+  }
+
+  function showInterface() {
+    uploadZone.classList.add('hidden');
+    hint.classList.add('hidden');
+    videoWrapper.classList.remove('hidden');
+    videoWrapper.style.display = 'block';
+    showTimeline();
+    showConfig();
+    document.getElementById('divider1').classList.remove('hidden');
+    document.getElementById('generateSection').classList.remove('hidden');
+  }
+
+  function showTimeline() {
+    document.getElementById('timelineSection').classList.remove('hidden');
+  }
+
+  function showConfig() {
+    document.getElementById('configSection').classList.remove('hidden');
+    document.getElementById('divider1').classList.remove('hidden');
+    document.getElementById('generateSection').classList.remove('hidden');
+  }
+
+  function showConvertPanel() {
+    document.getElementById('convertPanel').classList.remove('hidden');
+  }
+
+  // ─── Mode selector ───
+  function selectMode(el) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    currentMode = el.dataset.mode;
+
+    if (currentMode === 'convert') {
+      document.getElementById('convertPanel').classList.remove('hidden');
+      document.getElementById('manualPanel').classList.add('hidden');
+      document.getElementById('timelineSection').classList.add('hidden');
+    } else {
+      document.getElementById('convertPanel').classList.add('hidden');
+      document.getElementById('manualPanel').classList.remove('hidden');
+      document.getElementById('timelineSection').classList.add('hidden');
+      updateManualDur();
+    }
+  }
+
+  // ─── Convert proxy ───
+  async function convertProxy() {
+    if (!ffmpegReady) {
+      log('FFmpeg pas encore chargé, patientez...', 'warn');
+      await initFFmpeg();
+      if (!ffmpegReady) return;
+    }
+
+    const btn = document.getElementById('convertBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Conversion...';
+    document.getElementById('convertProgress').classList.remove('hidden');
+
+    try {
+      const { fetchFile } = FFmpegUtil;
+      const inputName = 'input_' + Date.now();
+      const outputName = 'proxy.mp4';
+
+      log('Écriture du fichier dans FFmpeg.wasm...', 'info');
+      await ffmpeg.writeFile(inputName, await fetchFile(originalFile));
+
+      log('Conversion en proxy 480p MP4...', 'info');
+      ffmpeg.on('progress', ({ progress }) => {
+        const pct = Math.min(100, Math.max(0, progress * 100));
+        document.getElementById('convertFill').style.width = pct + '%';
+      });
+
+      await ffmpeg.exec([
+        '-i', inputName,
+        '-vf', 'scale=640:-2',
+        '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '30',
+        '-c:a', 'aac', '-b:a', '64k',
+        '-t', '60',
+        outputName
+      ]);
+
+      const data = await ffmpeg.readFile(outputName);
+      const blob = new Blob([data.buffer], { type: 'video/mp4' });
+      proxyUrl = URL.createObjectURL(blob);
+
+      // Afficher proxy
+      videoPreview.src = proxyUrl;
+      videoWrapper.classList.remove('hidden');
+      videoWrapper.style.display = 'block';
+
+      videoPreview.addEventListener('loadedmetadata', () => {
+        videoDuration = videoPreview.duration;
+        videoWidth = 640;
+        videoHeight = videoPreview.videoHeight;
+        hasAudio = true;
+
+        document.getElementById('metricRes').textContent = `${videoWidth}×${videoHeight} (proxy)`;
+        document.getElementById('metricDur').textContent = `${videoDuration.toFixed(1)}s`;
+        document.getElementById('metricAudio').textContent = 'OUI';
+
+        showTimeline();
+        setupSliders(videoDuration);
+
+        log('Proxy généré ✓ — Timeline active', 'success');
+        btn.textContent = '✅ Proxy généré';
+      }, { once: true });
+
+      // Cleanup
+      await ffmpeg.deleteFile(inputName);
+      await ffmpeg.deleteFile(outputName);
+
+    } catch (e) {
+      log('Erreur conversion: ' + e.message, 'error');
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = '🔄 Réessayer';
+    }
+  }
+
+  // ─── Sliders ───
+  function setupSliders(dur) {
+    const inSlider = document.getElementById('inSlider');
+    const outSlider = document.getElementById('outSlider');
+    inSlider.max = dur;
+    outSlider.max = dur;
+    outSlider.value = Math.min(dur, 10);
+    inSlider.value = 0;
+    updateTimeline();
+  }
+
+  const inSlider = document.getElementById('inSlider');
+  const outSlider = document.getElementById('outSlider');
+
+  inSlider.addEventListener('input', () => {
+    if (parseFloat(inSlider.value) > parseFloat(outSlider.value)) inSlider.value = outSlider.value;
+    updateTimeline();
+    videoPreview.currentTime = parseFloat(inSlider.value);
+  });
+
+  outSlider.addEventListener('input', () => {
+    if (parseFloat(outSlider.value) < parseFloat(inSlider.value)) outSlider.value = inSlider.value;
+    updateTimeline();
+  });
+
+  function updateTimeline() {
+    const inVal = parseFloat(inSlider.value);
+    const outVal = parseFloat(outSlider.value);
+    const dur = videoDuration || 1;
+
+    document.getElementById('inValue').textContent = toTS(inVal);
+    document.getElementById('outValue').textContent = toTS(outVal);
+
+    const clipDur = Math.max(0, outVal - inVal);
+    document.getElementById('durBadge').textContent = `Durée clip: ${clipDur.toFixed(1)}s`;
+
+    const track = document.getElementById('timelineTrack');
+    track.style.left = `${(inVal / dur) * 100}%`;
+    track.style.width = `${((outVal - inVal) / dur) * 100}%`;
+  }
+
+  // ─── Manual timestamps ───
+  document.getElementById('manualIn').addEventListener('input', updateManualDur);
+  document.getElementById('manualOut').addEventListener('input', updateManualDur);
+
+  function parseTS(str) {
+    str = str.trim();
+    if (str.includes(':')) {
+      const parts = str.split(':').map(parseFloat);
+      if (parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
+      if (parts.length === 2) return parts[0]*60 + parts[1];
+      return parts[0];
+    }
+    return parseFloat(str) || 0;
+  }
+
+  function updateManualDur() {
+    const inVal = parseTS(document.getElementById('manualIn').value);
+    const outVal = parseTS(document.getElementById('manualOut').value);
+    const dur = Math.max(0, outVal - inVal);
+    document.getElementById('manualDur').textContent = `${dur.toFixed(1)}s`;
+  }
+
+  // ─── Format ───
+  function selectFormat(el) {
+    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedFormat = { w: parseInt(el.dataset.w), h: parseInt(el.dataset.h) };
+  }
+
+  // ─── Text size / volume ───
+  document.getElementById('textSize').addEventListener('input', (e) => {
+    document.getElementById('textSizeValue').textContent = `${e.target.value}px`;
+  });
+  document.getElementById('volumeSlider').addEventListener('input', (e) => {
+    document.getElementById('volumeValue').textContent = `${e.target.value}%`;
+  });
+
+  // ─── Timestamp helper ───
+  function toTS(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds - Math.floor(seconds)) * 1000);
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(ms).padStart(3,'0')}`;
+  }
+
+  // ─── Get current config ───
+  function getConfig() {
+    let inTs, outTs;
+
+    if (currentMode === 'manual') {
+      inTs = document.getElementById('manualIn').value.trim();
+      outTs = document.getElementById('manualOut').value.trim();
+    } else {
+      inTs = toTS(parseFloat(inSlider.value));
+      outTs = toTS(parseFloat(outSlider.value));
+    }
+
+    const text = document.getElementById('textInput').value.trim();
+    const textPos = document.querySelector('input[name="textPos"]:checked').value;
+    const textSize = parseInt(document.getElementById('textSize').value);
+    const volume = parseInt(document.getElementById('volumeSlider').value);
+
+    return { inTs, outTs, width: selectedFormat.w, height: selectedFormat.h, text, textPos, textSize, volume };
+  }
+
+  // ─── Generate clip via FFmpeg.wasm ───
+  async function generateClip() {
+    if (!ffmpegReady) {
+      log('FFmpeg pas encore chargé...', 'warn');
+      await initFFmpeg();
+      if (!ffmpegReady) {
+        log('Impossible de charger FFmpeg.wasm. Essayer le mode manuel + JSON.', 'error');
+        return;
+      }
+    }
+
+    const cfg = getConfig();
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Traitement...';
+
+    document.getElementById('processingSection').classList.remove('hidden');
+    document.getElementById('logBox').innerHTML = '';
+    document.getElementById('processFill').style.width = '0%';
+
+    try {
+      const { fetchFile } = FFmpegUtil;
+      const inputName = 'input_' + Date.now();
+      const outputName = 'output.mp4';
+
+      log(`Fichier source: ${originalFile.name} (${(originalFile.size/1024/1024).toFixed(1)} MB)`, 'info');
+      log('Écriture dans FS virtuel...', 'info');
+      await ffmpeg.writeFile(inputName, await fetchFile(originalFile));
+
+      // Construire les filtres
+      const vfParts = [`scale=${cfg.width}:${cfg.height},setsar=1`];
+
+      // Texte avec drawtext
+      if (cfg.text) {
+        // Charger une police
+        try {
+          const fontResp = await fetch('https://cdn.jsdelivr.net/gh/google/fonts/apache/roboto/static/Roboto-Regular.ttf');
+          const fontData = new Uint8Array(await fontResp.arrayBuffer());
+          await ffmpeg.writeFile('font.ttf', fontData);
+          log('Police chargée ✓', 'success');
+        } catch (e) {
+          log('Police non chargée, texte sans fontfile', 'warn');
+        }
+
+        const escapedText = cfg.text.replace(/'/g, "\\'").replace(/:/g, '\\:');
+        const yPos = cfg.textPos === 'top' ? '(h*0.15)-th' : '(h*0.85)-th';
+        vfParts.push(`drawtext=fontfile=font.ttf:text='${escapedText}':fontcolor=white:fontsize=${cfg.textSize}:borderw=3:bordercolor=black:x=(w-text_w)/2:y=${yPos}`);
+      }
+
+      const vfString = vfParts.join(',');
+
+      // Construire la commande
+      const cmd = ['-y', '-ss', cfg.inTs, '-to', cfg.outTs, '-i', inputName, '-vf', vfString];
+
+      if (cfg.volume !== 100) {
+        cmd.push('-af', `volume=${cfg.volume / 100.0}`);
+      }
+
+      cmd.push('-c:v', 'libx264', '-preset', 'fast', '-crf', '18');
+      cmd.push('-c:a', 'aac', '-b:a', '128k');
+      cmd.push('-movflags', '+faststart');
+      cmd.push(outputName);
+
+      log(`Commande: ffmpeg ${cmd.join(' ')}`, 'info');
+      log('Traitement en cours...', 'info');
+
+      ffmpeg.on('progress', ({ progress }) => {
+        const pct = Math.min(100, Math.max(0, progress * 100));
+        document.getElementById('processFill').style.width = pct + '%';
+      });
+
+      await ffmpeg.exec(cmd);
+
+      log('Lecture du résultat...', 'info');
+      const data = await ffmpeg.readFile(outputName);
+      resultBlob = new Blob([data.buffer], { type: 'video/mp4' });
+      resultBlobUrl = URL.createObjectURL(resultBlob);
+
+      // Afficher résultat
+      const resultVideo = document.getElementById('resultVideo');
+      resultVideo.src = resultBlobUrl;
+
+      const sizeMB = (resultBlob.size / 1024 / 1024).toFixed(1);
+      document.getElementById('resultFormat').textContent = `${cfg.width}×${cfg.height}`;
+      document.getElementById('resultSize').textContent = `${sizeMB} MB`;
+
+      // Durée approx
+      const inSec = parseTS(cfg.inTs);
+      const outSec = parseTS(cfg.outTs);
+      document.getElementById('resultDur').textContent = `${(outSec - inSec).toFixed(1)}s`;
+
+      document.getElementById('resultSection').classList.remove('hidden');
+      document.getElementById('resultSection').style.display = 'block';
+
+      log(`✅ Clip généré: ${sizeMB} MB, ${cfg.width}×${cfg.height}`, 'success');
+      btn.disabled = false;
+      btn.textContent = '⚔ Régénérer ⚔';
+
+      // Scroll vers résultat
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+
+      // Cleanup
+      await ffmpeg.deleteFile(inputName);
+      await ffmpeg.deleteFile(outputName);
+      try { await ffmpeg.deleteFile('font.ttf'); } catch {}
+
+    } catch (e) {
+      log('❌ Erreur: ' + e.message, 'error');
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = '⚔ Réessayer ⚔';
+    }
+  }
+
+  // ─── Generate JSON fallback ───
+  function generateJSON() {
+    const cfg = getConfig();
+    const json = {
+      in_timestamp: cfg.inTs,
+      out_timestamp: cfg.outTs,
+      width: cfg.width,
+      height: cfg.height,
+      text: cfg.text || null,
+      text_position: cfg.textPos,
+      text_fontsize: cfg.textSize,
+      volume: cfg.volume
+    };
+    const jsonStr = JSON.stringify(json, null, 2);
+    document.getElementById('jsonBox').textContent = jsonStr;
+    document.getElementById('jsonFallbackSection').classList.remove('hidden');
+    document.getElementById('jsonFallbackSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function copyJSONFallback() {
+    const json = document.getElementById('jsonBox').textContent;
+    navigator.clipboard.writeText(json).then(() => {
+      const btn = event.target;
+      btn.textContent = '✅ Copié !';
+      setTimeout(() => { btn.textContent = '📋 Copier'; }, 2000);
+    });
+  }
+
+  // ─── Download result ───
+  function downloadResult() {
+    if (!resultBlob) return;
+    const a = document.createElement('a');
+    a.href = resultBlobUrl;
+    a.download = `omnis_clip_${Date.now()}.mp4`;
+    a.click();
+  }
+
+  // ─── Reset ───
+  function resetAll() {
+    videoPreview.src = '';
+    videoWrapper.classList.add('hidden');
+    videoWrapper.style.display = 'none';
+    document.getElementById('timelineSection').classList.add('hidden');
+    document.getElementById('configSection').classList.add('hidden');
+    document.getElementById('divider1').classList.add('hidden');
+    document.getElementById('generateSection').classList.add('hidden');
+    document.getElementById('modeSection').classList.add('hidden');
+    document.getElementById('convertPanel').classList.add('hidden');
+    document.getElementById('manualPanel').classList.add('hidden');
+    document.getElementById('processingSection').classList.add('hidden');
+    document.getElementById('resultSection').classList.add('hidden');
+    document.getElementById('resultSection').style.display = 'none';
+
+    uploadZone.classList.remove('hidden');
+    uploadZone.style.display = 'block';
+    uploadZone.innerHTML = '<p>Déposer la vidéo ici ou cliquer pour parcourir</p><p style="margin-top:8px; font-size:0.75rem; color:#333;">MP4 · MKV · AVI · MOV · WEBM — tout format</p><input type="file" id="fileInput" accept="video/*">';
+    hint.classList.remove('hidden');
+    hint.style.display = 'block';
+
+    const newInput = document.getElementById('fileInput');
+    newInput.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+    inSlider.value = 0;
+    outSlider.value = 100;
+    document.getElementById('textInput').value = '';
+    document.getElementById('volumeSlider').value = 100;
+    document.getElementById('volumeValue').textContent = '100%';
+    currentMode = 'native';
+    originalFile = null;
+  }
+</script>
+
+</body>
+</html>
