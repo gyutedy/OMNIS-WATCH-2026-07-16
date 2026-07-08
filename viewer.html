@@ -64,6 +64,7 @@
   .hint .step { color: #8b0000; }
   .loading { text-align: center; padding: 40px; color: #555; font-family: 'Courier New', monospace; }
   .hidden { display: none !important; }
+  #blurBtns { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -120,9 +121,9 @@
         <div class="format-btn" data-w="1920" data-h="1080" onclick="selectFormat(this)">16:9<br><span style="font-size:0.55rem;color:#555">1920×1080</span></div>
         <div class="format-btn" data-w="1080" data-h="1080" onclick="selectFormat(this)">1:1<br><span style="font-size:0.55rem;color:#555">1080×1080</span></div>
       </div>
-      <div class="checkbox-row hidden" id="blurRow">
-        <input type="checkbox" id="blurPad">
-        <label for="blurPad">Blur-pad (fond flouté)</label>
+      <div class="format-btns" id="blurBtns">
+        <div class="format-btn active" data-blur="false" onclick="selectBlur(this)">Étirer</div>
+        <div class="format-btn" data-blur="true" onclick="selectBlur(this)">Blur-pad</div>
       </div>
     </div>
     <div>
@@ -246,12 +247,17 @@
   }
 
   function selectFormat(el) {
-    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.format-btns:not(#blurBtns) .format-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
     selectedFormat = { w: parseInt(el.dataset.w), h: parseInt(el.dataset.h) };
-    const blurRow = document.getElementById('blurRow');
-    if (selectedFormat.w === 1080 && selectedFormat.h === 1920) blurRow.classList.remove('hidden');
-    else { blurRow.classList.add('hidden'); document.getElementById('blurPad').checked = false; }
+    const blurBtns = document.getElementById('blurBtns');
+    if (selectedFormat.w === 1080 && selectedFormat.h === 1920) blurBtns.classList.remove('hidden');
+    else blurBtns.classList.add('hidden');
+  }
+
+  function selectBlur(el) {
+    document.querySelectorAll('#blurBtns .format-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
   }
 
   document.getElementById('textSize').addEventListener('input', e => { document.getElementById('textSizeVal').textContent = e.target.value + 'px'; });
@@ -265,7 +271,7 @@
       out_timestamp: outPoint.toFixed(3),
       width: selectedFormat.w,
       height: selectedFormat.h,
-      blur_pad: document.getElementById('blurPad').checked,
+      blur_pad: document.querySelector('#blurBtns .format-btn.active')?.dataset.blur === 'true',
       speed: parseFloat(document.getElementById('speedSlider').value),
       text: document.getElementById('textInput').value.trim() || null,
       text_position: document.querySelector('input[name="textPos"]:checked').value,
