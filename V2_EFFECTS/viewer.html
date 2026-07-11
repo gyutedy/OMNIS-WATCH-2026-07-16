@@ -13,7 +13,11 @@
   .section { margin-bottom: 20px; }
   .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #888; margin-bottom: 8px; border-left: 3px solid #8b0000; padding-left: 10px; }
   .video-container { margin-top: 12px; }
-  .video-container video { width: 100%; max-height: 400px; border: 1px solid #333; border-radius: 2px; display: block; background: #000; }
+  #videoWrapper { position: relative; display: block; line-height: 0; }
+  #videoWrapper video { width: 100%; max-height: 400px; border: 1px solid #333; border-radius: 2px; display: block; background: #000; }
+  #zoomClickOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; background: rgba(139,0,0,0.07); z-index: 10; display: none; }
+  #previewCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 11; display: none; }
+  #crosshairMarker { position: absolute; pointer-events: none; z-index: 12; color: #ff2200; font-size: 1.6rem; line-height: 1; transform: translate(-50%,-50%); text-shadow: 0 0 6px #000, 0 0 12px #000; display: none; }
   .metrics { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
   .metric { background: #111; border: 1px solid #333; border-radius: 2px; padding: 8px 14px; min-width: 90px; }
   .metric-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 3px; }
@@ -48,11 +52,11 @@
   .radio-group label { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: #888; cursor: pointer; text-transform: none; letter-spacing: 0; margin-bottom: 0; }
   .radio-group input { accent-color: #8b0000; }
   .duration-badge { display: inline-block; background: #1a0a0a; border: 1px solid #8b0000; border-radius: 2px; padding: 4px 12px; font-family: 'Courier New', monospace; font-size: 0.8rem; color: #e0e0e0; margin-top: 8px; }
-  .btn { padding: 14px; border: 1px solid #333; border-radius: 2px; color: #c0c0c0; font-size: 0.85rem; cursor: pointer; background: #1a1a1a; transition: all 0.15s; }
+  .btn { padding: 10px 14px; border: 1px solid #333; border-radius: 2px; color: #c0c0c0; font-size: 0.85rem; cursor: pointer; background: #1a1a1a; transition: all 0.15s; }
   .btn:hover { border-color: #555; color: #e0e0e0; }
   .btn-red { background: #8b0000; border-color: #5a0000; color: #e0e0e0; font-weight: bold; letter-spacing: 3px; text-transform: uppercase; }
   .btn-red:hover { background: #a00000; }
-  .btn-full { display: block; width: 100%; font-size: 1rem; }
+  .btn-full { display: block; width: 100%; font-size: 1rem; padding: 14px; }
   .divider { border-top: 1px solid #222; margin: 16px 0; }
   .json-section { display: none; }
   .json-box { background: #0d0d0d; border: 1px solid #333; border-radius: 2px; padding: 14px; font-family: 'Courier New', monospace; font-size: 0.8rem; color: #e0e0e0; white-space: pre-wrap; word-break: break-all; }
@@ -73,6 +77,22 @@
   .effect-params { margin-top: 10px; }
   .effect-param { margin-bottom: 8px; }
   .effect-param.hidden { display: none; }
+  /* ─── Zoom module ─── */
+  .zoom-section { border: 1px solid #2a1515; border-radius: 2px; padding: 12px; background: #0d0808; }
+  .zoom-mode-btns { display: flex; gap: 6px; margin-bottom: 10px; }
+  .zoom-mode-btn { padding: 6px 12px; background: #111; border: 1px solid #333; border-radius: 2px; color: #888; font-size: 0.7rem; cursor: pointer; transition: all 0.1s; }
+  .zoom-mode-btn.active { border-color: #8b0000; color: #e0e0e0; background: #1a0a0a; }
+  .zoom-grid { display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; }
+  .zoom-cell { width: 40px; height: 40px; background: #111; border: 1px solid #2a2a2a; border-radius: 2px; cursor: pointer; transition: all 0.1s; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #333; user-select: none; }
+  .zoom-cell:hover { border-color: #8b0000; color: #666; }
+  .zoom-cell.active { background: #1a0a0a; border-color: #8b0000; color: #8b0000; }
+  .zoom-click-hint { font-size: 0.65rem; color: #555; font-family: 'Courier New', monospace; padding: 8px; background: #0d0d0d; border: 1px solid #222; border-radius: 2px; margin-bottom: 8px; line-height: 1.6; }
+  .zoom-center-info { font-family: 'Courier New', monospace; font-size: 0.7rem; color: #8b0000; margin: 6px 0 10px; }
+  .curve-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .curve-btn { padding: 6px 10px; background: #111; border: 1px solid #333; border-radius: 2px; color: #888; font-size: 0.7rem; cursor: pointer; transition: all 0.1s; }
+  .curve-btn:hover { border-color: #555; color: #c0c0c0; }
+  .curve-btn.active { background: #1a0a0a; border-color: #8b0000; color: #e0e0e0; }
+  .preview-note { font-size: 0.6rem; color: #444; font-family: 'Courier New', monospace; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -87,7 +107,12 @@
 <div class="section hidden" id="mainSection">
   <div class="section-title">🎬 Source</div>
   <div class="video-container">
-    <video id="video" controls></video>
+    <div id="videoWrapper">
+      <video id="video" controls></video>
+      <div id="zoomClickOverlay"></div>
+      <canvas id="previewCanvas"></canvas>
+      <div id="crosshairMarker">✛</div>
+    </div>
     <div class="metrics">
       <div class="metric"><div class="metric-label">Résolution</div><div class="metric-value" id="mRes">—</div></div>
       <div class="metric"><div class="metric-label">Durée</div><div class="metric-value" id="mDur">—</div></div>
@@ -191,14 +216,64 @@
       <label for="fx-preset4k">✨ Preset 4K</label>
     </div>
   </div>
+
   <div class="effect-params">
+
+    <!-- ─── Zoom module ─── -->
     <div class="effect-param hidden" id="param-zoom">
-      <label>Zoom intensité</label>
-      <div class="slider-row">
-        <input type="range" id="zoomIntensity" min="1.0" max="2.0" step="0.05" value="1.25">
-        <div class="slider-value" id="zoomVal">1.25x</div>
+      <div class="zoom-section">
+
+        <label style="margin-bottom:8px;">Centre du zoom</label>
+        <div class="zoom-mode-btns">
+          <button class="zoom-mode-btn active" id="btnModeGrid" onclick="setZoomMode('grid')">Grille preset</button>
+          <button class="zoom-mode-btn" id="btnModeClick" onclick="setZoomMode('click')">Cliquer sur vidéo</button>
+        </div>
+
+        <!-- Mode grille -->
+        <div id="zoomGridContainer">
+          <div class="zoom-grid" id="zoomGrid">
+            <div class="zoom-cell" data-x="0.25" data-y="0.25" onclick="selectGridCell(this)" title="Haut-Gauche">↖</div>
+            <div class="zoom-cell" data-x="0.5"  data-y="0.25" onclick="selectGridCell(this)" title="Haut-Centre">↑</div>
+            <div class="zoom-cell" data-x="0.75" data-y="0.25" onclick="selectGridCell(this)" title="Haut-Droite">↗</div>
+            <div class="zoom-cell" data-x="0.25" data-y="0.5"  onclick="selectGridCell(this)" title="Milieu-Gauche">←</div>
+            <div class="zoom-cell active" data-x="0.5" data-y="0.5" onclick="selectGridCell(this)" title="Centre">✛</div>
+            <div class="zoom-cell" data-x="0.75" data-y="0.5"  onclick="selectGridCell(this)" title="Milieu-Droite">→</div>
+            <div class="zoom-cell" data-x="0.25" data-y="0.75" onclick="selectGridCell(this)" title="Bas-Gauche">↙</div>
+            <div class="zoom-cell" data-x="0.5"  data-y="0.75" onclick="selectGridCell(this)" title="Bas-Centre">↓</div>
+            <div class="zoom-cell" data-x="0.75" data-y="0.75" onclick="selectGridCell(this)" title="Bas-Droite">↘</div>
+          </div>
+        </div>
+
+        <!-- Mode clic vidéo -->
+        <div id="zoomClickContainer" class="hidden">
+          <div class="zoom-click-hint">
+            → Clique directement sur la vidéo pour définir le centre du zoom.<br>
+            Un réticule rouge (✛) s'affiche à l'endroit sélectionné.
+          </div>
+        </div>
+
+        <div class="zoom-center-info" id="zoomCenterInfo">Centre: 50% × 50%</div>
+
+        <label>Intensité</label>
+        <div class="slider-row" style="margin-bottom:10px;">
+          <input type="range" id="zoomIntensity" min="1.0" max="2.0" step="0.05" value="1.25">
+          <div class="slider-value" id="zoomVal">1.25x</div>
+        </div>
+
+        <label>Courbe du zoom</label>
+        <div class="curve-btns">
+          <button class="curve-btn active" data-curve="linear" onclick="selectCurve(this)">Linéaire</button>
+          <button class="curve-btn" data-curve="ease_in" onclick="selectCurve(this)">Ease-in (lent→vif)</button>
+          <button class="curve-btn" data-curve="ease_out" onclick="selectCurve(this)">Ease-out (vif→lent)</button>
+        </div>
+
+        <button class="btn" id="btnPreview" style="width:100%;" onclick="startPreview()">▶ Prévisualiser le zoom</button>
+        <button class="btn hidden" id="btnStopPreview" style="width:100%;margin-top:6px;border-color:#8b0000;color:#ff4444;" onclick="stopPreview()">⬛ Arrêter la prévisualisation</button>
+        <div class="preview-note" id="previewNote"></div>
+
       </div>
     </div>
+
     <div class="effect-param hidden" id="param-shake">
       <label>Shake intensité (px)</label>
       <div class="slider-row">
@@ -255,9 +330,19 @@
   let duration = 0;
   let activeEffects = {};
 
-  const video = document.getElementById('video');
+  // ─── Zoom state ───
+  let zoomCenter = { x: 0.5, y: 0.5 };
+  let zoomCurve = 'linear';
+  let zoomMode = 'grid';
+  let previewActive = false;
+  let previewRAF = null;
 
-  // ─── Auto-charger la vidéo ───
+  const video = document.getElementById('video');
+  const zoomClickOverlay = document.getElementById('zoomClickOverlay');
+  const previewCanvas = document.getElementById('previewCanvas');
+  const crosshairMarker = document.getElementById('crosshairMarker');
+
+  // ─── Chargement vidéo ───
   video.src = 'source.mp4';
   video.load();
 
@@ -290,8 +375,7 @@
 
   document.getElementById('timelineBar').addEventListener('click', (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
-    video.currentTime = pct * duration;
+    video.currentTime = ((e.clientX - rect.left) / rect.width) * duration;
   });
 
   function setIn() { inPoint = video.currentTime; updateSelection(); }
@@ -308,7 +392,8 @@
       sel.style.left = (inPoint / duration * 100) + '%';
       sel.style.width = ((outPoint - inPoint) / duration * 100) + '%';
       sel.style.display = 'block';
-      document.getElementById('durBadge').textContent = `Sélection: ${inPoint.toFixed(1)}s → ${outPoint.toFixed(1)}s (${(outPoint-inPoint).toFixed(1)}s)`;
+      document.getElementById('durBadge').textContent =
+        `Sélection: ${inPoint.toFixed(1)}s → ${outPoint.toFixed(1)}s (${(outPoint - inPoint).toFixed(1)}s)`;
     } else if (inPoint !== null) {
       document.getElementById('durBadge').textContent = `IN: ${inPoint.toFixed(1)}s — clique OUT`;
     } else if (outPoint !== null) {
@@ -352,18 +437,135 @@
     const cb = document.getElementById('fx-' + name);
     cb.checked = !cb.checked;
     const toggle = document.getElementById('toggle-' + name);
+    const param = document.getElementById('param-' + name);
     if (cb.checked) {
       toggle.classList.add('active');
       activeEffects[name] = true;
-      // Show params
-      const param = document.getElementById('param-' + name);
       if (param) param.classList.remove('hidden');
     } else {
       toggle.classList.remove('active');
       delete activeEffects[name];
-      const param = document.getElementById('param-' + name);
       if (param) param.classList.add('hidden');
+      if (name === 'zoom') stopPreview();
     }
+  }
+
+  // ─── Zoom : mode selector ───
+  function setZoomMode(mode) {
+    zoomMode = mode;
+    document.getElementById('btnModeGrid').classList.toggle('active', mode === 'grid');
+    document.getElementById('btnModeClick').classList.toggle('active', mode === 'click');
+    document.getElementById('zoomGridContainer').classList.toggle('hidden', mode !== 'grid');
+    document.getElementById('zoomClickContainer').classList.toggle('hidden', mode !== 'click');
+    if (mode === 'click') {
+      zoomClickOverlay.style.display = 'block';
+    } else {
+      zoomClickOverlay.style.display = 'none';
+      crosshairMarker.style.display = 'none';
+    }
+  }
+
+  // ─── Zoom : grille preset ───
+  function selectGridCell(el) {
+    document.querySelectorAll('.zoom-cell').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    zoomCenter.x = parseFloat(el.dataset.x);
+    zoomCenter.y = parseFloat(el.dataset.y);
+    updateZoomCenterInfo();
+  }
+
+  // ─── Zoom : clic sur vidéo ───
+  zoomClickOverlay.addEventListener('click', (e) => {
+    const wrapperRect = document.getElementById('videoWrapper').getBoundingClientRect();
+    const relX = e.clientX - wrapperRect.left;
+    const relY = e.clientY - wrapperRect.top;
+    zoomCenter.x = Math.max(0, Math.min(1, relX / wrapperRect.width));
+    zoomCenter.y = Math.max(0, Math.min(1, relY / wrapperRect.height));
+    updateZoomCenterInfo();
+    // Afficher le réticule
+    crosshairMarker.style.left = (zoomCenter.x * 100) + '%';
+    crosshairMarker.style.top = (zoomCenter.y * 100) + '%';
+    crosshairMarker.style.display = 'block';
+  });
+
+  function updateZoomCenterInfo() {
+    document.getElementById('zoomCenterInfo').textContent =
+      `Centre: ${(zoomCenter.x * 100).toFixed(0)}% × ${(zoomCenter.y * 100).toFixed(0)}%`;
+  }
+
+  // ─── Zoom : courbe ───
+  function selectCurve(el) {
+    document.querySelectorAll('.curve-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    zoomCurve = el.dataset.curve;
+  }
+
+  // ─── Zoom : canvas preview ───
+  function applyCurve(progress) {
+    if (zoomCurve === 'ease_in') return Math.pow(progress, 2);
+    if (zoomCurve === 'ease_out') return 1 - Math.pow(1 - progress, 2);
+    return progress;
+  }
+
+  function drawPreviewFrame() {
+    if (!previewActive) return;
+    const ctx = previewCanvas.getContext('2d');
+    const intensity = parseFloat(document.getElementById('zoomIntensity').value);
+    const progress = Math.max(0, Math.min(1, (video.currentTime - inPoint) / (outPoint - inPoint)));
+    const currentZoom = 1 + (intensity - 1) * applyCurve(progress);
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const srcW = vw / currentZoom;
+    const srcH = vh / currentZoom;
+    const rawX = zoomCenter.x * vw - srcW / 2;
+    const rawY = zoomCenter.y * vh - srcH / 2;
+    const srcX = Math.max(0, Math.min(vw - srcW, rawX));
+    const srcY = Math.max(0, Math.min(vh - srcH, rawY));
+
+    ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    ctx.drawImage(video, srcX, srcY, srcW, srcH, 0, 0, previewCanvas.width, previewCanvas.height);
+
+    if (video.currentTime >= outPoint - 0.05 || video.ended) {
+      stopPreview();
+      return;
+    }
+    previewRAF = requestAnimationFrame(drawPreviewFrame);
+  }
+
+  function startPreview() {
+    if (inPoint === null || outPoint === null) {
+      alert('Définir IN et OUT sur la timeline d\'abord.');
+      return;
+    }
+    // Dimensionner le canvas sur le player affiché
+    const vidRect = video.getBoundingClientRect();
+    previewCanvas.width = Math.round(vidRect.width);
+    previewCanvas.height = Math.round(vidRect.height);
+    previewCanvas.style.display = 'block';
+    previewActive = true;
+
+    document.getElementById('btnPreview').classList.add('hidden');
+    document.getElementById('btnStopPreview').classList.remove('hidden');
+    document.getElementById('previewNote').textContent = '↳ Prévisualisation en cours (format source). Le clip final sera dans le format sélectionné.';
+
+    video.currentTime = inPoint;
+    video.addEventListener('seeked', _startPlayback, { once: true });
+  }
+
+  function _startPlayback() {
+    video.play();
+    previewRAF = requestAnimationFrame(drawPreviewFrame);
+  }
+
+  function stopPreview() {
+    previewActive = false;
+    if (previewRAF) { cancelAnimationFrame(previewRAF); previewRAF = null; }
+    video.pause();
+    previewCanvas.style.display = 'none';
+    document.getElementById('btnPreview').classList.remove('hidden');
+    document.getElementById('btnStopPreview').classList.add('hidden');
+    document.getElementById('previewNote').textContent = '';
   }
 
   // ─── Generate JSON ───
@@ -374,6 +576,9 @@
     if (document.getElementById('fx-zoom').checked) {
       effects.zoom_climax = true;
       effects.zoom_intensity = parseFloat(document.getElementById('zoomIntensity').value);
+      effects.zoom_center_x = parseFloat(zoomCenter.x.toFixed(4));
+      effects.zoom_center_y = parseFloat(zoomCenter.y.toFixed(4));
+      effects.zoom_curve = zoomCurve;
     }
     if (document.getElementById('fx-shake').checked) {
       effects.shake = true;
